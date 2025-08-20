@@ -3,7 +3,7 @@ package registry
 import (
 	"slices"
 
-	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/serialize"
 )
 
@@ -11,21 +11,26 @@ type Named interface {
 	Name() string
 }
 
-type NamedSerializableCommand interface {
+type NamedSerializableCommand[Ctx any, State any] interface {
 	Named
-	serialize.Serializable[NamedSerializableCommand]
-	game.Command
+	serialize.Serializable[NamedSerializableCommand[Ctx, State]]
+	engine.Command[Ctx, State]
 }
 
-type CommandRegistry struct {
-	commands map[string]NamedSerializableCommand
+type CommandRegistry[Deps any, State any] struct {
+	commands map[string]NamedSerializableCommand[Deps, State]
 }
 
-func (r *CommandRegistry) Register(c NamedSerializableCommand) {
+func (r *CommandRegistry[T, U]) Register(c NamedSerializableCommand[T, U]) {
 	r.commands[c.Name()] = c
 }
 
-func (r *CommandRegistry) String() string {
+func (r *CommandRegistry[T, U]) Get(name string) (NamedSerializableCommand[T, U], bool) {
+	v, ok := r.commands[name]
+	return v, ok
+}
+
+func (r *CommandRegistry[T, U]) String() string {
 	names := make([]string, len(r.commands))
 	i := 0
 	for _, c := range r.commands {

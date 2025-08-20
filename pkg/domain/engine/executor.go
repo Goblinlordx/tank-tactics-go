@@ -1,4 +1,4 @@
-package game
+package engine
 
 type Executor[T any, U any] struct {
 	Context *GameContext[T, U]

@@ -1,5 +1,5 @@
-package game
+package engine
 
-type Event[T any] interface {
-	Apply(T) T
+type Event[State any] interface {
+	Apply(state State) State
 }
