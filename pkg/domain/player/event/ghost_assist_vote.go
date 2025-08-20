@@ -12,19 +12,19 @@ type GhostAssistVoteEvent struct {
 	TargetID string `json:"target_id"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e GhostAssistVoteEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e GhostAssistVoteEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event GhostAssistVoteEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e GhostAssistVoteEvent) Name() string {
 	return "GhostAssistVoteEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e GhostAssistVoteEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

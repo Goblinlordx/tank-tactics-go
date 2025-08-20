@@ -11,19 +11,19 @@ type UpgradeRangeEvent struct {
 	PlayerID string `json:"player_id"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e UpgradeRangeEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e UpgradeRangeEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event UpgradeRangeEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e UpgradeRangeEvent) Name() string {
 	return "UpgradeRangeEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e UpgradeRangeEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

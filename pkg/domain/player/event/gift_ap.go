@@ -7,6 +7,10 @@ type GiftAPEvent struct {
 	TargetID string
 }
 
+func (e GiftAPEvent) Name() string {
+	return "GiftAPEvent"
+}
+
 func (e GiftAPEvent) Apply(state game.GameState) game.GameState {
 	next := state.Copy()
 	next.Players[e.PlayerID].AP -= 1

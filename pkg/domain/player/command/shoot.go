@@ -33,6 +33,7 @@ func (c ShootCommand) Serialize() (json.RawMessage, error) {
 
 func (c ShootCommand) Register(r *registry.Registry) {
 	r.Command.Register(c)
+	r.Add(service.LifecycleEvents{})
 	r.Add(event.ShootEvent{})
 }
 

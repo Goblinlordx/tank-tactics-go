@@ -11,14 +11,14 @@ type TallyGhostHauntEvent struct {
 	Tally game.VoteTally
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e TallyGhostHauntEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e TallyGhostHauntEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var evt TallyGhostHauntEvent
 	err := json.Unmarshal(data, &evt)
 	return evt, err
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e TallyGhostHauntEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

@@ -10,7 +10,11 @@ import (
 
 type LifecycleEvents struct{}
 
-func (LifecycleEvents) Register(r registry.Registry) {
+func (LifecycleEvents) Name() string {
+	return "LifecycleEvents"
+}
+
+func (LifecycleEvents) Register(r *registry.Registry) {
 	r.Add(player_event.PlayerDiedEvent{})
 	r.Add(game_event.VictoryEvent{})
 	r.Add(game_event.DrawEvent{})

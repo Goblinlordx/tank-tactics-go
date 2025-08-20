@@ -1,12 +1,15 @@
 package main
 
 import (
+	"log"
+
 	"github.com/gemini-cli/tank-tactics-go/pkg/app"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 )
 
 func main() {
-	_ = app.NewAppRegistry()
+	r := app.NewAppRegistry()
+	log.Println(r)
 	// fmt.Println("Starting Tank Tactics CLI Demo")
 
 	// // 1. Initialize Game

@@ -11,14 +11,14 @@ type PlayerDiedEvent struct {
 	PlayerID string `json:"player_id"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e PlayerDiedEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e PlayerDiedEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event PlayerDiedEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e PlayerDiedEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

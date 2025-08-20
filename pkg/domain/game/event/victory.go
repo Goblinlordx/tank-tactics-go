@@ -19,7 +19,7 @@ func (e VictoryEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }
 
-func (e VictoryEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+func (e VictoryEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var v VictoryEvent
 	err := json.Unmarshal(data, &v)
 	return v, err

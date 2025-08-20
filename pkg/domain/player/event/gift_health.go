@@ -12,19 +12,19 @@ type GiftHealthEvent struct {
 	TargetID string `json:"target_id"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e GiftHealthEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e GiftHealthEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event GiftHealthEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e GiftHealthEvent) Name() string {
 	return "GiftHealthEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e GiftHealthEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

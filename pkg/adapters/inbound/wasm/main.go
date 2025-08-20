@@ -13,7 +13,7 @@ import (
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 )
 
-var ( 
+var (
 	gameContext *game.GameContext
 	dispatcher  *application.Dispatcher
 )

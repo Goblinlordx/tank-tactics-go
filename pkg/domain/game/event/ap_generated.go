@@ -11,19 +11,19 @@ type APGeneratedEvent struct {
 	Generated map[string]int
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e APGeneratedEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e APGeneratedEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event APGeneratedEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e APGeneratedEvent) Name() string {
 	return "APGeneratedEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e APGeneratedEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

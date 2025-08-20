@@ -9,14 +9,14 @@ import (
 
 type DrawEvent struct{}
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e DrawEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e DrawEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event DrawEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e DrawEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

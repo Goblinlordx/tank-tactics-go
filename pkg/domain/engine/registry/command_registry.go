@@ -4,7 +4,6 @@ import (
 	"slices"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
-	"github.com/gemini-cli/tank-tactics-go/pkg/domain/serialize"
 )
 
 type Named interface {
@@ -13,7 +12,6 @@ type Named interface {
 
 type NamedSerializableCommand interface {
 	Named
-	serialize.Serializable[NamedSerializableCommand]
 	game.Command
 }
 

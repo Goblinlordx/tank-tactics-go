@@ -12,19 +12,19 @@ type ShootEvent struct {
 	TargetID string `json:"target_id"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e ShootEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e ShootEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event ShootEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e ShootEvent) Name() string {
 	return "ShootEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e ShootEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

@@ -4,21 +4,19 @@ import (
 	"slices"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
-	"github.com/gemini-cli/tank-tactics-go/pkg/domain/serialize"
 )
 
-type NamedSerializableEvent interface {
-	Named
-	serialize.Serializable[NamedSerializableEvent]
-	game.Event
-}
-
 type EventRegistry struct {
-	events map[string]NamedSerializableEvent
+	events map[string]game.Event
 }
 
-func (r *EventRegistry) Register(v NamedSerializableEvent) {
+func (r *EventRegistry) Register(v game.Event) {
 	r.events[v.Name()] = v
+}
+
+func (r *EventRegistry) Get(name string) (game.Event, bool) {
+	v, ok := r.events[name]
+	return v, ok
 }
 
 func (r *EventRegistry) String() string {

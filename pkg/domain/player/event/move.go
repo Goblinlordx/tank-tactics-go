@@ -13,19 +13,19 @@ type MoveEvent struct {
 	Position common.Coordinate `json:"position"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e MoveEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e MoveEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event MoveEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e MoveEvent) Name() string {
 	return "MoveEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e MoveEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }

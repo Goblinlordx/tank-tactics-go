@@ -23,19 +23,19 @@ type InitializeEvent struct {
 	Config      config.GameConfig   `json:"config"`
 }
 
-// Deserialize implements registry.NamedSerializableEvent.
-func (e InitializeEvent) Deserialize(data json.RawMessage) (registry.NamedSerializableEvent, error) {
+// Deserialize implements game.Event.
+func (e InitializeEvent) Deserialize(data json.RawMessage) (game.Event, error) {
 	var event InitializeEvent
 	err := json.Unmarshal(data, &event)
 	return event, err
 }
 
-// Name implements registry.NamedSerializableEvent.
+// Name implements game.Event.
 func (e InitializeEvent) Name() string {
 	return "InitializeEvent"
 }
 
-// Serialize implements registry.NamedSerializableEvent.
+// Serialize implements game.Event.
 func (e InitializeEvent) Serialize() (json.RawMessage, error) {
 	return json.Marshal(e)
 }
