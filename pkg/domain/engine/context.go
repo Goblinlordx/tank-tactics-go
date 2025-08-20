@@ -1,4 +1,4 @@
-package game
+package engine
 
 // EventLog is a slice of events that have occurred in the game.
 // It represents the history of the game.

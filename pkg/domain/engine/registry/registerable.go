@@ -1,26 +1,26 @@
 package registry
 
-type Registry struct {
+type Registry[Deps any, State any] struct {
 	registered map[string]bool
-	Command    CommandRegistry
-	Event      EventRegistry
+	Command    CommandRegistry[Deps, State]
+	Event      EventRegistry[State]
 }
 
-type Regiserable interface {
+type Regiserable[Deps any, State any] interface {
 	Named
-	Register(*Registry)
+	Register(*Registry[Deps, State])
 }
 
-func NewRegistry() *Registry {
-	cr := CommandRegistry{make(map[string]NamedSerializableCommand)}
-	er := EventRegistry{make(map[string]NamedSerializableEvent)}
-	return &Registry{
+func NewRegistry[Deps, State any]() *Registry[Deps, State] {
+	cr := CommandRegistry[Deps, State]{make(map[string]NamedSerializableCommand[Deps, State])}
+	er := EventRegistry[State]{make(map[string]NamedSerializableEvent[State])}
+	return &Registry[Deps, State]{
 		Command: cr,
 		Event:   er,
 	}
 }
 
-func (r *Registry) Add(t Regiserable) {
+func (r *Registry[T, U]) Add(t Regiserable[T, U]) {
 	if _, ok := r.registered[t.Name()]; ok {
 		return
 	}
@@ -28,6 +28,16 @@ func (r *Registry) Add(t Regiserable) {
 	t.Register(r)
 }
 
-func (r *Registry) String() string {
+func (r *Registry[T, U]) ValidCommandType(s string) bool {
+	_, ok := r.Command.Get(s)
+	return ok
+}
+
+func (r *Registry[T, U]) ValidEventType(s string) bool {
+	_, ok := r.Event.Get(s)
+	return ok
+}
+
+func (r *Registry[T, U]) String() string {
 	return "Registry:\n\n" + "-commands:\n" + r.Command.String() + "\n\n-events:\n" + r.Event.String()
 }

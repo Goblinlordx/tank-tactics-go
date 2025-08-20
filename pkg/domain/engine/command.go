@@ -1,5 +1,5 @@
-package game
+package engine
 
-type Command[T any, U any] interface {
-	Handle(ctx GameContext[T, U]) ([]Event[T], error)
+type Command[Ctx any, State any] interface {
+	Handle(Ctx) ([]Event[State], error)
 }
