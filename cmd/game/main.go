@@ -1,15 +1,62 @@
 package main
 
 import (
+	"encoding/json"
 	"log"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/app"
+	"github.com/gemini-cli/tank-tactics-go/pkg/config"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	game_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/game/command"
+	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/saveable"
+	player_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/player/command"
 )
 
 func main() {
 	r := app.NewAppRegistry()
-	log.Println(r)
+	ctx := game.NewGameContext()
+	executor := game.Executor{ctx}
+
+	commands := []game.Command{
+		game_command.InitializeCommand{
+			Players:     []string{"p1", "p2"},
+			BoardHeight: 2,
+			BoardWidth:  2,
+			Config:      config.GameConfig{},
+		},
+		game_command.TriggerRoundCommand{},
+		game_command.TriggerRoundCommand{},
+		game_command.TriggerRoundCommand{},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+	}
+	for _, c := range commands {
+		if err := executor.Execute(c); err != nil {
+			log.Panic(err)
+		}
+	}
+
+	s := saveable.NewSavable(r, executor.Context.EventLog)
+	data, err := json.Marshal(s)
+	if err != nil {
+		log.Panic(err)
+	}
+	log.Println(string(data))
+	loaded := saveable.Savable{}
+	err = json.Unmarshal(data, &loaded)
+	if err != nil {
+		log.Panic(err)
+	}
+	uel, err := loaded.GetEventLog(r)
+	if err != nil {
+		log.Panicln(err)
+	}
+	log.Println("Orig Log:", executor.Context.EventLog)
+	log.Println("Log:", uel)
+
+	// Scenario 1: Basic game flow
+
 	// fmt.Println("Starting Tank Tactics CLI Demo")
 
 	// // 1. Initialize Game

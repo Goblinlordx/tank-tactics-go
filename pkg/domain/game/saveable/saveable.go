@@ -6,18 +6,16 @@ import (
 )
 
 type Savable struct {
-	State    game.GameState       `json:"gameState"`
 	EventLog []registry.Container `json:"eventLog"`
 }
 
-func NewSavable(r *registry.Registry, state game.GameState, eventLog game.EventLog) *Savable {
+func NewSavable(r *registry.Registry, eventLog game.EventLog) *Savable {
 	boxedEventLog, err := r.BoxEventLog(eventLog)
 	if err != nil {
 		panic(err)
 	}
 
 	return &Savable{
-		State:    state,
 		EventLog: boxedEventLog,
 	}
 }

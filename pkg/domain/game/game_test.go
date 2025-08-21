@@ -10,42 +10,32 @@ import (
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	game_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/game/command"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/saveable"
-	"github.com/gemini-cli/tank-tactics-go/pkg/domain/player/command"
+	player_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/player/command"
 )
 
 func TestGameScenarios(t *testing.T) {
 	r := app.NewAppRegistry()
 	ctx := game.NewGameContext()
 	executor := game.Executor{ctx}
-	// log.Println(executor.Context.GameState)
-	executor.Execute(game_command.InitializeCommand{
-		Players:     []string{"p1", "p2"},
-		BoardHeight: 2,
-		BoardWidth:  2,
-		Config:      config.GameConfig{},
-	})
-	// log.Println("after", executor.Context.GameState, executor.Context.EventLog)
-	executor.Execute(game_command.TriggerRoundCommand{})
-	// log.Println("after", executor.Context.GameState, executor.Context.EventLog)
-	err := executor.Execute(game_command.TriggerRoundCommand{})
-	if err != nil {
-		log.Println(err)
+
+	commands := []game.Command{
+		game_command.InitializeCommand{
+			Players:     []string{"p1", "p2"},
+			BoardHeight: 2,
+			BoardWidth:  2,
+			Config:      config.GameConfig{},
+		},
+		game_command.TriggerRoundCommand{},
+		game_command.TriggerRoundCommand{},
+		game_command.TriggerRoundCommand{},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
 	}
-	err = executor.Execute(game_command.TriggerRoundCommand{})
-	if err != nil {
-		log.Println(err)
-	}
-	err = executor.Execute(command.ShootCommand{PlayerID: "p1", TargetID: "p2"})
-	if err != nil {
-		log.Panic(err)
-	}
-	err = executor.Execute(command.ShootCommand{PlayerID: "p1", TargetID: "p2"})
-	if err != nil {
-		log.Panic(err)
-	}
-	err = executor.Execute(command.ShootCommand{PlayerID: "p1", TargetID: "p2"})
-	if err != nil {
-		log.Panic(err)
+	for _, c := range commands {
+		if err := executor.Execute(c); err != nil {
+			log.Panic(err)
+		}
 	}
 
 	s := saveable.NewSavable(r, executor.Context.GameState, executor.Context.EventLog)
