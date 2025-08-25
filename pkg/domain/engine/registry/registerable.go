@@ -49,6 +49,20 @@ func (r *Registry) BoxEvent(e game.Event) (Container, error) {
 	return Container{e.Name(), payload}, nil
 }
 
+func (r *Registry) UnboxCommand(c Container) (game.Command, error) {
+	t, ok := r.Command.Get(c.Name)
+	if !ok {
+		return nil, fmt.Errorf("unregistered event type: %s", c.Name)
+	}
+	v := reflect.New(reflect.TypeOf(t)).Interface()
+	err := json.Unmarshal(c.Payload, v)
+	if err != nil {
+		return nil, err
+	}
+	value := reflect.ValueOf(v).Elem().Interface()
+	return value.(game.Command), nil
+}
+
 func (r *Registry) UnboxEvent(c Container) (game.Event, error) {
 	t, ok := r.Event.Get(c.Name)
 	if !ok {

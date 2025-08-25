@@ -33,9 +33,8 @@ func (e APGeneratedEvent) Register(r *registry.Registry) {
 }
 
 func (e APGeneratedEvent) Apply(state game.GameState) game.GameState {
-	next := state.Copy()
 	for id, ap := range e.Generated {
-		next.Players[id].AP += ap
+		state.Players[id].AP += ap
 	}
-	return next
+	return state
 }

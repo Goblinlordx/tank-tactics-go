@@ -3,6 +3,7 @@ package game_test
 import (
 	"encoding/json"
 	"log"
+	"reflect"
 	"testing"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/app"
@@ -38,7 +39,7 @@ func TestGameScenarios(t *testing.T) {
 		}
 	}
 
-	s := saveable.NewSavable(r, executor.Context.GameState, executor.Context.EventLog)
+	s := saveable.NewSavable(r, executor.Context.EventLog)
 	data, err := json.Marshal(s)
 	if err != nil {
 		log.Panic(err)
@@ -53,10 +54,7 @@ func TestGameScenarios(t *testing.T) {
 	if err != nil {
 		log.Panicln(err)
 	}
-	log.Println("Orig Log:", executor.Context.EventLog)
-	log.Println("Log:", uel)
-	log.Println("Original state:", executor.Context.GameState)
-	log.Println("Loaded state:", loaded.State)
-
-	// Scenario 1: Basic game flow
+	if !reflect.DeepEqual(executor.Context.EventLog, uel) {
+		t.Fail()
+	}
 }

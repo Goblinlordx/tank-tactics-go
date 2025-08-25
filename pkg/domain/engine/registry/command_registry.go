@@ -23,6 +23,11 @@ func (r *CommandRegistry) Register(c NamedSerializableCommand) {
 	r.commands[c.Name()] = c
 }
 
+func (r *CommandRegistry) Get(name string) (game.Command, bool) {
+	v, ok := r.commands[name]
+	return v, ok
+}
+
 func (r *CommandRegistry) String() string {
 	names := make([]string, len(r.commands))
 	i := 0
