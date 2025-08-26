@@ -1,31 +1,33 @@
 package event
 
 import (
-	"encoding/json"
-
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type DrawEvent struct{}
 
-// Deserialize implements game.Event.
-func (e DrawEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event DrawEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *DrawEvent) FromProto(m proto.Message) {}
+
+func (e DrawEvent) ToProto() proto.Message {
+	return &pb.DrawEvent{}
 }
 
-// Serialize implements game.Event.
-func (e DrawEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e DrawEvent) ProtoMessage() proto.Message {
+	return &pb.DrawEvent{}
 }
 
-func (e DrawEvent) Name() string {
+func (e *DrawEvent) Name() string {
 	return "DrawEvent"
 }
 
-func (e DrawEvent) Register(r *registry.Registry) {
+func (e *DrawEvent) String() string {
+	return "DrawEvent"
+}
+
+func (e *DrawEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

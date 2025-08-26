@@ -1,15 +1,40 @@
 package player
 
-import "github.com/gemini-cli/tank-tactics-go/pkg/domain/common"
+import (
+	"github.com/gemini-cli/tank-tactics-go/pkg/domain/common"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
+)
 
 // Player represents a player in the game.
 type Player struct {
-	ID       string            `json:"id"`
-	Health   int               `json:"health"`
-	AP       int               `json:"ap"`
-	Range    int               `json:"range"`
-	Position common.Coordinate `json:"position"`
-	IsAlive  bool              `json:"isAlive"`
+	ID       string
+	Health   int
+	AP       int
+	Range    int
+	Position common.Coordinate
+	IsAlive  bool
+}
+
+func (p *Player) FromProto(m proto.Message) {
+	protoPlayer := m.(*pb.Player)
+	p.ID = protoPlayer.Id
+	p.Health = int(protoPlayer.Health)
+	p.AP = int(protoPlayer.Ap)
+	p.Range = int(protoPlayer.Range)
+	p.Position.FromProto(protoPlayer.Position)
+	p.IsAlive = protoPlayer.IsAlive
+}
+
+func (p Player) ToProto() proto.Message {
+	return &pb.Player{
+		Id:       p.ID,
+		Health:   int32(p.Health),
+		Ap:       int32(p.AP),
+		Range:    int32(p.Range),
+		Position: p.Position.ToProto().(*pb.Coordinate),
+		IsAlive:  p.IsAlive,
+	}
 }
 
 // NewPlayer creates a new player with default starting values.

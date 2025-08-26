@@ -1,34 +1,41 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type UpgradeRangeEvent struct {
 	PlayerID string `json:"player_id"`
 }
 
-// Deserialize implements game.Event.
-func (e UpgradeRangeEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event UpgradeRangeEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *UpgradeRangeEvent) FromProto(m proto.Message) {
+	e.PlayerID = m.(*pb.UpgradeRangeEvent).PlayerId
 }
 
-// Name implements game.Event.
-func (e UpgradeRangeEvent) Name() string {
+func (e UpgradeRangeEvent) ToProto() proto.Message {
+	return &pb.UpgradeRangeEvent{
+		PlayerId: e.PlayerID,
+	}
+}
+
+func (e UpgradeRangeEvent) ProtoMessage() proto.Message {
+	return &pb.UpgradeRangeEvent{}
+}
+
+func (e *UpgradeRangeEvent) Name() string {
 	return "UpgradeRangeEvent"
 }
 
-// Serialize implements game.Event.
-func (e UpgradeRangeEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e *UpgradeRangeEvent) String() string {
+	return fmt.Sprintf("UpgradeRangeEvent: PlayerID=%s", e.PlayerID)
 }
 
-func (e UpgradeRangeEvent) Register(r *registry.Registry) {
+func (e *UpgradeRangeEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

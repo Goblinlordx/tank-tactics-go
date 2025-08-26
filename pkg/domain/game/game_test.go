@@ -1,7 +1,6 @@
 package game_test
 
 import (
-	"encoding/json"
 	"log"
 	"reflect"
 	"testing"
@@ -12,6 +11,8 @@ import (
 	game_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/game/command"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/saveable"
 	player_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/player/command"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestGameScenarios(t *testing.T) {
@@ -20,18 +21,18 @@ func TestGameScenarios(t *testing.T) {
 	executor := game.Executor{ctx}
 
 	commands := []game.Command{
-		game_command.InitializeCommand{
+		&game_command.InitializeCommand{
 			Players:     []string{"p1", "p2"},
 			BoardHeight: 2,
 			BoardWidth:  2,
 			Config:      config.GameConfig{},
 		},
-		game_command.TriggerRoundCommand{},
-		game_command.TriggerRoundCommand{},
-		game_command.TriggerRoundCommand{},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		&game_command.TriggerRoundCommand{},
+		&game_command.TriggerRoundCommand{},
+		&game_command.TriggerRoundCommand{},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
 	}
 	for _, c := range commands {
 		if err := executor.Execute(c); err != nil {
@@ -40,17 +41,18 @@ func TestGameScenarios(t *testing.T) {
 	}
 
 	s := saveable.NewSavable(r, executor.Context.EventLog)
-	data, err := json.Marshal(s)
+	data, err := proto.Marshal(s.FramedData)
 	if err != nil {
 		log.Panic(err)
 	}
 	log.Println(string(data))
-	loaded := saveable.Savable{}
-	err = json.Unmarshal(data, &loaded)
+	loadedFramedData := &pb.FramedData{}
+	err = proto.Unmarshal(data, loadedFramedData)
 	if err != nil {
-		log.Panic(err)
+		log.Panicln(err)
 	}
-	uel, err := loaded.GetEventLog(r)
+	loadedSavable := saveable.Savable{FramedData: loadedFramedData}
+	uel, err := loadedSavable.GetEventLog(r)
 	if err != nil {
 		log.Panicln(err)
 	}

@@ -1,22 +1,31 @@
 package command
 
 import (
-	"encoding/json"
-
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/player/event"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type UpgradeRangeCommand struct {
-	PlayerID string `json:"player_id"`
+	PlayerID string
 }
 
-// Deserialize implements registry.NamedSerializableCommand.
-func (c UpgradeRangeCommand) Deserialize(data json.RawMessage) (registry.NamedSerializableCommand, error) {
-	var cmd UpgradeRangeCommand
-	err := json.Unmarshal(data, &cmd)
-	return cmd, err
+var _ registry.NamedSerializableCommand = &UpgradeRangeCommand{}
+
+func (c *UpgradeRangeCommand) FromProto(m proto.Message) {
+	c.PlayerID = m.(*pb.UpgradeRangeCommand).PlayerId
+}
+
+func (c UpgradeRangeCommand) ToProto() proto.Message {
+	return &pb.UpgradeRangeCommand{
+		PlayerId: c.PlayerID,
+	}
+}
+
+func (c UpgradeRangeCommand) ProtoMessage() proto.Message {
+	return &pb.UpgradeRangeCommand{}
 }
 
 // Name implements registry.NamedSerializableCommand.
@@ -24,14 +33,9 @@ func (c UpgradeRangeCommand) Name() string {
 	return "UpgradeRangeCommand"
 }
 
-// Serialize implements registry.NamedSerializableCommand.
-func (c UpgradeRangeCommand) Serialize() (json.RawMessage, error) {
-	return json.Marshal(c)
-}
-
 func (c UpgradeRangeCommand) Register(r *registry.Registry) {
-	r.Command.Register(c)
-	r.Add(event.UpgradeRangeEvent{})
+	r.Command.Register(&c)
+	r.Add(&event.UpgradeRangeEvent{})
 }
 
 func (c UpgradeRangeCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
@@ -42,5 +46,5 @@ func (c UpgradeRangeCommand) Handle(ctx game.GameContext) ([]game.Event, error) 
 		return nil, err
 	}
 
-	return []game.Event{event.UpgradeRangeEvent{PlayerID: c.PlayerID}}, nil
+	return []game.Event{&event.UpgradeRangeEvent{PlayerID: c.PlayerID}}, nil
 }

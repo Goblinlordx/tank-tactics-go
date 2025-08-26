@@ -1,33 +1,41 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type AddHeartEvent struct {
 	PlayerID string `json:"player_id"`
 }
 
-// Deserialize implements game.Event.
-func (e AddHeartEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event AddHeartEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *AddHeartEvent) FromProto(m proto.Message) {
+	e.PlayerID = m.(*pb.AddHeartEvent).PlayerId
 }
 
-// Serialize implements game.Event.
-func (e AddHeartEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e AddHeartEvent) ToProto() proto.Message {
+	return &pb.AddHeartEvent{
+		PlayerId: e.PlayerID,
+	}
 }
 
-func (e AddHeartEvent) Name() string {
+func (e AddHeartEvent) ProtoMessage() proto.Message {
+	return &pb.AddHeartEvent{}
+}
+
+func (e *AddHeartEvent) Name() string {
 	return "AddHeartEvent"
 }
 
-func (e AddHeartEvent) Register(r *registry.Registry) {
+func (e *AddHeartEvent) String() string {
+	return fmt.Sprintf("AddHeartEvent: PlayerID=%s", e.PlayerID)
+}
+
+func (e *AddHeartEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

@@ -1,7 +1,7 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/config"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/board"
@@ -9,6 +9,8 @@ import (
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/player"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type PlayerDescription struct {
@@ -23,24 +25,55 @@ type InitializeEvent struct {
 	Config      config.GameConfig   `json:"config"`
 }
 
-// Deserialize implements game.Event.
-func (e InitializeEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event InitializeEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *InitializeEvent) FromProto(m proto.Message) {
+	protoEvent := m.(*pb.GameInitializedEvent)
+	e.BoardHeight = int(protoEvent.BoardHeight)
+	e.BoardWidth = int(protoEvent.BoardWidth)
+	e.Players = make([]PlayerDescription, len(protoEvent.Players))
+	for i, p := range protoEvent.Players {
+		e.Players[i] = PlayerDescription{
+			ID: p.Id,
+			Position: common.Coordinate{
+				X: int(p.Position.X),
+				Y: int(p.Position.Y),
+			},
+		}
+	}
+	e.Config.FromProto(protoEvent.Config)
 }
 
-// Name implements game.Event.
-func (e InitializeEvent) Name() string {
+func (e InitializeEvent) ToProto() proto.Message {
+	players := make([]*pb.PlayerDescription, len(e.Players))
+	for i, p := range e.Players {
+		players[i] = &pb.PlayerDescription{
+			Id: p.ID,
+			Position: &pb.Coordinate{
+				X: int32(p.Position.X),
+				Y: int32(p.Position.Y),
+			},
+		}
+	}
+	return &pb.GameInitializedEvent{
+		Players:     players,
+		BoardHeight: int32(e.BoardHeight),
+		BoardWidth:  int32(e.BoardWidth),
+		Config:      e.Config.ToProto().(*pb.GameConfig),
+	}
+}
+
+func (e InitializeEvent) ProtoMessage() proto.Message {
+	return &pb.GameInitializedEvent{}
+}
+
+func (e *InitializeEvent) Name() string {
 	return "InitializeEvent"
 }
 
-// Serialize implements game.Event.
-func (e InitializeEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e *InitializeEvent) String() string {
+	return fmt.Sprintf("InitializeEvent: Players=%v, BoardHeight=%d, BoardWidth=%d", e.Players, e.BoardHeight, e.BoardWidth)
 }
 
-func (e InitializeEvent) Register(r *registry.Registry) {
+func (e *InitializeEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

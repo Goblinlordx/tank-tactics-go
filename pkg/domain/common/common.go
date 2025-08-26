@@ -1,11 +1,29 @@
 package common
 
-import "math"
+import (
+	"math"
+
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
+)
 
 // Coordinate represents a position on the game board.
 type Coordinate struct {
-	X int `json:"x"`
-	Y int `json:"y"`
+	X int
+	Y int
+}
+
+func (c *Coordinate) FromProto(m proto.Message) {
+	protoCoord := m.(*pb.Coordinate)
+	c.X = int(protoCoord.X)
+	c.Y = int(protoCoord.Y)
+}
+
+func (c Coordinate) ToProto() proto.Message {
+	return &pb.Coordinate{
+		X: int32(c.X),
+		Y: int32(c.Y),
+	}
 }
 
 func (c Coordinate) Copy() Coordinate {

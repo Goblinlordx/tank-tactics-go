@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"log"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/app"
@@ -10,6 +9,8 @@ import (
 	game_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/game/command"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/saveable"
 	player_command "github.com/gemini-cli/tank-tactics-go/pkg/domain/player/command"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 func main() {
@@ -18,18 +19,18 @@ func main() {
 	executor := game.Executor{ctx}
 
 	commands := []game.Command{
-		game_command.InitializeCommand{
+		&game_command.InitializeCommand{
 			Players:     []string{"p1", "p2"},
 			BoardHeight: 2,
 			BoardWidth:  2,
 			Config:      config.GameConfig{},
 		},
-		game_command.TriggerRoundCommand{},
-		game_command.TriggerRoundCommand{},
-		game_command.TriggerRoundCommand{},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
-		player_command.ShootCommand{PlayerID: "p1", TargetID: "p2"},
+		&game_command.TriggerRoundCommand{},
+		&game_command.TriggerRoundCommand{},
+		&game_command.TriggerRoundCommand{},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
+		&player_command.ShootCommand{AttackerID: "p1", TargetID: "p2"},
 	}
 	for _, c := range commands {
 		if err := executor.Execute(c); err != nil {
@@ -38,13 +39,17 @@ func main() {
 	}
 
 	s := saveable.NewSavable(r, executor.Context.EventLog)
-	data, err := json.Marshal(s)
+	data, err := proto.Marshal(s.FramedData)
 	if err != nil {
 		log.Panic(err)
 	}
-	log.Println(string(data))
-	loaded := saveable.Savable{}
-	err = json.Unmarshal(data, &loaded)
+	log.Println("Size:", len(data))
+	loadedFramedData := &pb.FramedData{}
+	err = proto.Unmarshal(data, loadedFramedData)
+	if err != nil {
+		log.Panic(err)
+	}
+	loaded := saveable.Savable{FramedData: loadedFramedData}
 	if err != nil {
 		log.Panic(err)
 	}

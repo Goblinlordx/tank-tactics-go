@@ -1,10 +1,12 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type GhostAssistVoteEvent struct {
@@ -12,24 +14,32 @@ type GhostAssistVoteEvent struct {
 	TargetID string `json:"target_id"`
 }
 
-// Deserialize implements game.Event.
-func (e GhostAssistVoteEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event GhostAssistVoteEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *GhostAssistVoteEvent) FromProto(m proto.Message) {
+	protoEvent := m.(*pb.GhostAssistVoteEvent)
+	e.PlayerID = protoEvent.VoterId
+	e.TargetID = protoEvent.CandidateId
 }
 
-// Name implements game.Event.
-func (e GhostAssistVoteEvent) Name() string {
+func (e GhostAssistVoteEvent) ToProto() proto.Message {
+	return &pb.GhostAssistVoteEvent{
+		VoterId:     e.PlayerID,
+		CandidateId: e.TargetID,
+	}
+}
+
+func (e GhostAssistVoteEvent) ProtoMessage() proto.Message {
+	return &pb.GhostAssistVoteEvent{}
+}
+
+func (e *GhostAssistVoteEvent) Name() string {
 	return "GhostAssistVoteEvent"
 }
 
-// Serialize implements game.Event.
-func (e GhostAssistVoteEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e *GhostAssistVoteEvent) String() string {
+	return fmt.Sprintf("GhostAssistVoteEvent: PlayerID=%s, TargetID=%s", e.PlayerID, e.TargetID)
 }
 
-func (e GhostAssistVoteEvent) Register(r *registry.Registry) {
+func (e *GhostAssistVoteEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

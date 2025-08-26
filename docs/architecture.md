@@ -19,7 +19,7 @@ graph TD
     end
 
     subgraph Domain Layer
-        A --> B{Dispatcher};
+        A -- JSON --> B{Dispatcher};
         B -- Uses --> I[Command Registry];
         I -- to deserialize/instantiate --> C[Command];
         B --> D{Executor};
@@ -45,14 +45,14 @@ graph TD
 ### Component Descriptions
 
 - **External Client:** An API, CLI, or other interface that interacts with the system.
-- **Dispatcher (Domain Layer):** An adapter that receives generic input (e.g., from an API, CLI, or network). It uses the `CommandRegistry` to deserialize/instantiate the appropriate `Command` object from this input, and then sends this instantiated `Command` to the `Executor` for processing. The `Dispatcher` is instantiated with an `Executor` dependency. The deserialization aspect is not yet fully implemented.
-- **Command (Domain Layer)::** A simple data structure representing an intent to change the game state (e.g., `MovePlayerCommand`). Commands contain the business logic for their execution in their `Handle()` method, which produces `Events`.
+- **Dispatcher (Domain Layer):** An adapter that receives generic input (e.g., from an API, CLI, or network). It uses the `CommandRegistry` to deserialize/instantiate the appropriate `Command` object from this input, and then sends this instantiated `Command` to the `Executor` for processing. The `Dispatcher` is instantiated with an `Executor` dependency.
+- **Command (Domain Layer):** A simple data structure representing an intent to change the game state (e.g., `MovePlayerCommand`). Commands contain the business logic for their execution in their `Handle()` method, which produces `Events`.
 - **Executor (Domain Layer):** The `Executor` is a game-agnostic component responsible for processing commands. It takes a `Command`, calls its `Handle()` method to produce `Events`. It then appends these `Events` to the `Event Log`, calls each `Event`'s `Apply()` method to update the `GameState`, and finally updates the `GameState` within its `GameContext` with the new state.
-- **Command Registry (Domain Layer):** A registry that maps command types to their corresponding structs, primarily used for serialization and deserialization of commands.
+- **Command Registry (Domain Layer):** A registry that maps command names to their corresponding structs, used for deserializing commands from a generic format (like JSON) into specific Go types.
 - **Game Context (Domain Layer):** An object passed to a `Command`'s `Handle()` method, providing access to the current `GameState` and other dependencies (like an RNG or configuration) required for command processing.
 - **Event (Domain Layer):** A simple data structure representing a fact that has occurred in the past (e.g., `PlayerMoved`). Events are immutable and contain the logic to update the `GameState` in their `Apply()` method.
 - **Event Log:** The source of truth. A simple, append-only list of all events that have happened.
-- **Event Registry (Domain Layer):** A registry that maps event types to their corresponding structs, primarily used for serialization and deserialization of events.
+- **Event Registry (Domain Layer):** A registry that maps event names to their corresponding structs, used for deserializing events.
 - **Game State:** The in-memory representation of the game's current state (players, board, etc.). It is derived by applying all events from the Event Log.
 - **Query Service / Read Model:** (Future) A separate service responsible for providing optimized views of the game state for clients to read. This could be as simple as a direct view of the `GameState` object or a more complex, denormalized data store.
 

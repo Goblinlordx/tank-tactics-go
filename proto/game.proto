@@ -1,0 +1,227 @@
+syntax = "proto3";
+
+package game;
+
+option go_package = "github.com/gemini-cli/tank-tactics-go/proto";
+
+message FramedData {
+  int32 version = 1;
+  bytes salt = 2;
+  bytes hash = 3;
+  bytes data = 4;
+}
+
+message EventLog {
+  repeated Event events = 1;
+}
+
+message GameState {
+  GamePhase phase = 1;
+  string winner = 2;
+  map<string, Player> players = 3;
+  Board board = 4;
+  GameConfig config = 5;
+  map<string, string> assist_votes = 6;
+  map<string, string> haunt_votes = 7;
+}
+
+enum GamePhase {
+  UNINITIALIZED_PHASE = 0;
+  ACTIVE_PHASE = 1;
+  TERMINAL_PHASE = 2;
+}
+
+message Player {
+  string id = 1;
+  Coordinate position = 2;
+  int32 ap = 3;
+  int32 health = 4;
+  int32 range = 5;
+  bool is_alive = 6;
+}
+
+message Board {
+  int32 height = 1;
+  int32 width = 2;
+}
+
+message Coordinate {
+  int32 x = 1;
+  int32 y = 2;
+}
+
+message GameConfig {
+  bool ghost_assist_enabled = 1;
+  bool ghost_haunt_enabled = 2;
+}
+
+message Command {
+  oneof command {
+    InitializeGameCommand initialize_game = 1;
+    TriggerRoundCommand trigger_round = 2;
+    AddHealthCommand add_health = 3;
+    GhostAssistVoteCommand ghost_assist_vote = 4;
+    GhostHauntVoteCommand ghost_haunt_vote = 5;
+    GiftApCommand gift_ap = 6;
+    GiftHealthCommand gift_health = 7;
+    MoveCommand move = 8;
+    ShootCommand shoot = 9;
+    UpgradeRangeCommand upgrade_range = 10;
+  }
+}
+
+message Event {
+  oneof event {
+    GameInitializedEvent game_initialized = 1;
+    ApGeneratedEvent ap_generated = 2;
+    DrawEvent draw = 3;
+    RoundEndEvent round_end = 4;
+    TallyGhostAssistEvent tally_ghost_assist = 5;
+    TallyGhostHauntEvent tally_ghost_haunt = 6;
+    VictoryEvent victory = 7;
+    AddHeartEvent add_heart = 8;
+    GhostAssistVoteEvent ghost_assist_vote_event = 9;
+    GhostHauntVoteEvent ghost_haunt_vote_event = 10;
+    GiftApEvent gift_ap_event = 11;
+    GiftHealthEvent gift_health_event = 12;
+    MoveEvent move_event = 13;
+    PlayerDiedEvent player_died = 14;
+    ShootEvent shoot_event = 15;
+    UpgradeRangeEvent upgrade_range_event = 16;
+  }
+}
+
+// Commands
+message InitializeGameCommand {
+  repeated string players = 1;
+  int32 board_height = 2;
+  int32 board_width = 3;
+  GameConfig config = 4;
+}
+
+message TriggerRoundCommand {
+  // No fields needed for this command
+}
+
+message AddHealthCommand {
+  string player_id = 1;
+}
+
+message GhostAssistVoteCommand {
+  string voter_id = 1;
+  string candidate_id = 2;
+}
+
+message GhostHauntVoteCommand {
+  string voter_id = 1;
+  string candidate_id = 2;
+}
+
+message GiftApCommand {
+  string from_player_id = 1;
+  string to_player_id = 2;
+  int32 amount = 3;
+}
+
+message GiftHealthCommand {
+  string from_player_id = 1;
+  string to_player_id = 2;
+  int32 amount = 3;
+}
+
+message MoveCommand {
+  string player_id = 1;
+  int32 x = 2;
+  int32 y = 3;
+}
+
+message ShootCommand {
+  string attacker_id = 1;
+  string target_id = 2;
+}
+
+message UpgradeRangeCommand {
+  string player_id = 1;
+}
+
+// Events
+message GameInitializedEvent {
+  repeated PlayerDescription players = 1;
+  int32 board_height = 2;
+  int32 board_width = 3;
+  GameConfig config = 4;
+}
+
+message PlayerDescription {
+  string id = 1;
+  Coordinate position = 2;
+}
+
+message ApGeneratedEvent {
+  map<string, int32> generated = 1;
+}
+
+message DrawEvent {
+  // No fields needed for this event
+}
+
+message RoundEndEvent {
+  // No fields needed for this event
+}
+
+message TallyGhostAssistEvent {
+  map<string, int32> votes = 1;
+}
+
+message TallyGhostHauntEvent {
+  map<string, int32> votes = 1;
+}
+
+message VictoryEvent {
+  string winner_id = 1;
+}
+
+message AddHeartEvent {
+  string player_id = 1;
+}
+
+message GhostAssistVoteEvent {
+  string voter_id = 1;
+  string candidate_id = 2;
+}
+
+message GhostHauntVoteEvent {
+  string voter_id = 1;
+  string candidate_id = 2;
+}
+
+message GiftApEvent {
+  string from_player_id = 1;
+  string to_player_id = 2;
+  int32 amount = 3;
+}
+
+message GiftHealthEvent {
+  string from_player_id = 1;
+  string to_player_id = 2;
+  int32 amount = 3;
+}
+
+message MoveEvent {
+  string player_id = 1;
+  int32 x = 2;
+  int32 y = 3;
+}
+
+message PlayerDiedEvent {
+  string player_id = 1;
+}
+
+message ShootEvent {
+  string attacker_id = 1;
+  string target_id = 2;
+}
+
+message UpgradeRangeEvent {
+  string player_id = 1;
+}

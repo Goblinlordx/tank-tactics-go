@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/common"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type Tile struct {
@@ -13,8 +15,21 @@ type Tile struct {
 
 // Board represents the game board.
 type Board struct {
-	Width  int `json:"width"`
-	Height int `json:"height"`
+	Width  int
+	Height int
+}
+
+func (b *Board) FromProto(m proto.Message) {
+	protoBoard := m.(*pb.Board)
+	b.Width = int(protoBoard.Width)
+	b.Height = int(protoBoard.Height)
+}
+
+func (b Board) ToProto() proto.Message {
+	return &pb.Board{
+		Width:  int32(b.Width),
+		Height: int32(b.Height),
+	}
 }
 
 // NewBoard creates a new board with the specified dimensions.

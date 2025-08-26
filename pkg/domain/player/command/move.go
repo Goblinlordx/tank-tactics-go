@@ -1,7 +1,6 @@
 package command
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -9,18 +8,36 @@ import (
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/player/event"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type MoveCommand struct {
-	PlayerID string            `json:"player_id"`
-	Position common.Coordinate `json:"position"`
+	PlayerID string
+	Position common.Coordinate
 }
 
-// Deserialize implements registry.NamedSerializableCommand.
-func (c MoveCommand) Deserialize(data json.RawMessage) (registry.NamedSerializableCommand, error) {
-	var cmd MoveCommand
-	err := json.Unmarshal(data, &cmd)
-	return cmd, err
+var _ registry.NamedSerializableCommand = &MoveCommand{}
+
+func (c *MoveCommand) FromProto(m proto.Message) {
+	protoCommand := m.(*pb.MoveCommand)
+	c.PlayerID = protoCommand.PlayerId
+	c.Position = common.Coordinate{
+		X: int(protoCommand.X),
+		Y: int(protoCommand.Y),
+	}
+}
+
+func (c MoveCommand) ToProto() proto.Message {
+	return &pb.MoveCommand{
+		PlayerId: c.PlayerID,
+		X:        int32(c.Position.X),
+		Y:        int32(c.Position.Y),
+	}
+}
+
+func (c MoveCommand) ProtoMessage() proto.Message {
+	return &pb.MoveCommand{}
 }
 
 // Name implements registry.NamedSerializableCommand.
@@ -28,14 +45,9 @@ func (c MoveCommand) Name() string {
 	return "MoveCommand"
 }
 
-// Serialize implements registry.NamedSerializableCommand.
-func (c MoveCommand) Serialize() (json.RawMessage, error) {
-	return json.Marshal(c)
-}
-
 func (c MoveCommand) Register(r *registry.Registry) {
-	r.Command.Register(c)
-	r.Add(event.MoveEvent{})
+	r.Command.Register(&c)
+	r.Add(&event.MoveEvent{})
 }
 
 func (c MoveCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
@@ -62,5 +74,5 @@ func (c MoveCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
 		}
 	}
 
-	return []game.Event{event.MoveEvent{PlayerID: c.PlayerID, Position: c.Position}}, nil
+	return []game.Event{&event.MoveEvent{PlayerID: c.PlayerID, Position: c.Position}}, nil
 }

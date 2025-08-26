@@ -1,33 +1,49 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type TallyGhostHauntEvent struct {
 	Tally game.VoteTally
 }
 
-// Deserialize implements game.Event.
-func (e TallyGhostHauntEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var evt TallyGhostHauntEvent
-	err := json.Unmarshal(data, &evt)
-	return evt, err
+func (e *TallyGhostHauntEvent) FromProto(m proto.Message) {
+	protoEvent := m.(*pb.TallyGhostHauntEvent)
+	e.Tally = make(game.VoteTally)
+	for k, v := range protoEvent.Votes {
+		e.Tally[k] = int(v)
+	}
 }
 
-// Serialize implements game.Event.
-func (e TallyGhostHauntEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e TallyGhostHauntEvent) ToProto() proto.Message {
+	votes := make(map[string]int32)
+	for k, v := range e.Tally {
+		votes[k] = int32(v)
+	}
+	return &pb.TallyGhostHauntEvent{
+		Votes: votes,
+	}
 }
 
-func (e TallyGhostHauntEvent) Name() string {
+func (e TallyGhostHauntEvent) ProtoMessage() proto.Message {
+	return &pb.TallyGhostHauntEvent{}
+}
+
+func (e *TallyGhostHauntEvent) Name() string {
 	return "TallyGhostHauntEvent"
 }
 
-func (e TallyGhostHauntEvent) Register(r *registry.Registry) {
+func (e *TallyGhostHauntEvent) String() string {
+	return fmt.Sprintf("TallyGhostHauntEvent: Tally=%v", e.Tally)
+}
+
+func (e *TallyGhostHauntEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

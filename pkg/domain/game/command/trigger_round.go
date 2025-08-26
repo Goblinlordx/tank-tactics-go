@@ -1,25 +1,23 @@
 package command
 
 import (
-	"encoding/json"
-
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/event"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type TriggerRoundCommand struct{}
 
-// Deserialize implements registry.NamedSerializableCommand.
-func (c TriggerRoundCommand) Deserialize(data json.RawMessage) (registry.NamedSerializableCommand, error) {
-	var cmd TriggerRoundCommand
-	err := json.Unmarshal(data, &cmd)
-	return cmd, err
+func (c *TriggerRoundCommand) FromProto(m proto.Message) {}
+
+func (c TriggerRoundCommand) ToProto() proto.Message {
+	return &pb.TriggerRoundCommand{}
 }
 
-// Serialize implements registry.NamedSerializableCommand.
-func (c TriggerRoundCommand) Serialize() (json.RawMessage, error) {
-	return json.Marshal(c)
+func (c TriggerRoundCommand) ProtoMessage() proto.Message {
+	return &pb.TriggerRoundCommand{}
 }
 
 func (c TriggerRoundCommand) Name() string {
@@ -27,20 +25,20 @@ func (c TriggerRoundCommand) Name() string {
 }
 
 func (c TriggerRoundCommand) Register(r *registry.Registry) {
-	r.Command.Register(c)
-	r.Add(event.RoundEndEvent{})
-	r.Add(event.APGeneratedEvent{})
-	r.Add(event.TallyGhostAssistEvent{})
-	r.Add(event.TallyGhostHauntEvent{})
+	r.Command.Register(&c)
+	r.Add(&event.RoundEndEvent{})
+	r.Add(&event.APGeneratedEvent{})
+	r.Add(&event.TallyGhostAssistEvent{})
+	r.Add(&event.TallyGhostHauntEvent{})
 }
 
 func (c TriggerRoundCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
 	if err := ctx.ValidPhase(game.ActivePhase); err != nil {
 		return nil, err
 	}
-	events := []game.Event{event.RoundEndEvent{}}
+	events := []game.Event{&event.RoundEndEvent{}}
 	apGeneration := event.APGeneratedEvent{
-		Generated: make(map[string]int),
+		Generated: make(map[string]int32),
 	}
 	for _, p := range ctx.GameState.Players {
 		if p.IsAlive {
@@ -58,7 +56,7 @@ func (c TriggerRoundCommand) Handle(ctx game.GameContext) ([]game.Event, error) 
 				apGeneration.Generated[id] += 1
 			}
 		}
-		events = append(events, event.TallyGhostAssistEvent{Tally: tally})
+		events = append(events, &event.TallyGhostAssistEvent{Tally: tally})
 	}
 
 	if ctx.GameState.Config.GhostHauntEnabled {
@@ -79,9 +77,9 @@ func (c TriggerRoundCommand) Handle(ctx game.GameContext) ([]game.Event, error) 
 				}
 			}
 		}
-		events = append(events, event.TallyGhostHauntEvent{Tally: tally})
+		events = append(events, &event.TallyGhostHauntEvent{Tally: tally})
 	}
-	events = append(events, apGeneration)
+	events = append(events, &apGeneration)
 
 	return events, nil
 }

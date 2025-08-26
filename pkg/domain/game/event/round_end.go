@@ -1,31 +1,33 @@
 package event
 
 import (
-	"encoding/json"
-
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type RoundEndEvent struct{}
 
-// Deserialize implements game.Event.
-func (e RoundEndEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event RoundEndEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *RoundEndEvent) FromProto(m proto.Message) {}
+
+func (e RoundEndEvent) ToProto() proto.Message {
+	return &pb.RoundEndEvent{}
 }
 
-// Serialize implements game.Event.
-func (e RoundEndEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e RoundEndEvent) ProtoMessage() proto.Message {
+	return &pb.RoundEndEvent{}
 }
 
-func (e RoundEndEvent) Name() string {
+func (e *RoundEndEvent) Name() string {
 	return "RoundEndEvent"
 }
 
-func (e RoundEndEvent) Register(r *registry.Registry) {
+func (e *RoundEndEvent) String() string {
+	return "RoundEndEvent"
+}
+
+func (e *RoundEndEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 

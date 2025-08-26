@@ -1,41 +1,54 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type GiftHealthEvent struct {
-	PlayerID string `json:"player_id"`
-	TargetID string `json:"target_id"`
+	FromPlayerID string
+	ToPlayerID   string
+	Amount       int
 }
 
-// Deserialize implements game.Event.
-func (e GiftHealthEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event GiftHealthEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *GiftHealthEvent) FromProto(m proto.Message) {
+	protoEvent := m.(*pb.GiftHealthEvent)
+	e.FromPlayerID = protoEvent.FromPlayerId
+	e.ToPlayerID = protoEvent.ToPlayerId
+	e.Amount = int(protoEvent.Amount)
 }
 
-// Name implements game.Event.
-func (e GiftHealthEvent) Name() string {
+func (e GiftHealthEvent) ToProto() proto.Message {
+	return &pb.GiftHealthEvent{
+		FromPlayerId: e.FromPlayerID,
+		ToPlayerId:   e.ToPlayerID,
+		Amount:       int32(e.Amount),
+	}
+}
+
+func (e GiftHealthEvent) ProtoMessage() proto.Message {
+	return &pb.GiftHealthEvent{}
+}
+
+func (e *GiftHealthEvent) Name() string {
 	return "GiftHealthEvent"
 }
 
-// Serialize implements game.Event.
-func (e GiftHealthEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e *GiftHealthEvent) String() string {
+	return fmt.Sprintf("GiftHealthEvent: FromPlayerID=%s, ToPlayerID=%s, Amount=%d", e.FromPlayerID, e.ToPlayerID, e.Amount)
 }
 
-func (e GiftHealthEvent) Register(r *registry.Registry) {
+func (e *GiftHealthEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 
 func (e GiftHealthEvent) Apply(state game.GameState) game.GameState {
 	next := state.Copy()
-	next.Players[e.PlayerID].Health -= 1
-	next.Players[e.TargetID].Health += 1
+	next.Players[e.FromPlayerID].Health -= e.Amount
+	next.Players[e.ToPlayerID].Health += e.Amount
 	return next
 }

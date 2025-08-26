@@ -1,24 +1,36 @@
 package command
 
 import (
-	"encoding/json"
-
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/service"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/player/event"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type ShootCommand struct {
-	PlayerID string `json:"player_id"`
-	TargetID string `json:"target_id"`
+	AttackerID string
+	TargetID   string
 }
 
-// Deserialize implements registry.NamedSerializableCommand.
-func (c ShootCommand) Deserialize(data json.RawMessage) (registry.NamedSerializableCommand, error) {
-	var command ShootCommand
-	err := json.Unmarshal(data, &command)
-	return command, err
+var _ registry.NamedSerializableCommand = &ShootCommand{}
+
+func (c *ShootCommand) FromProto(m proto.Message) {
+	protoCommand := m.(*pb.ShootCommand)
+	c.AttackerID = protoCommand.AttackerId
+	c.TargetID = protoCommand.TargetId
+}
+
+func (c ShootCommand) ToProto() proto.Message {
+	return &pb.ShootCommand{
+		AttackerId: c.AttackerID,
+		TargetId:   c.TargetID,
+	}
+}
+
+func (c ShootCommand) ProtoMessage() proto.Message {
+	return &pb.ShootCommand{}
 }
 
 // Name implements registry.NamedSerializableCommand.
@@ -26,15 +38,10 @@ func (c ShootCommand) Name() string {
 	return "ShootCommand"
 }
 
-// Serialize implements registry.NamedSerializableCommand.
-func (c ShootCommand) Serialize() (json.RawMessage, error) {
-	return json.Marshal(c)
-}
-
 func (c ShootCommand) Register(r *registry.Registry) {
-	r.Command.Register(c)
-	r.Add(service.LifecycleEvents{})
-	r.Add(event.ShootEvent{})
+	r.Command.Register(&c)
+	r.Add(&service.LifecycleEvents{})
+	r.Add(&event.ShootEvent{})
 }
 
 func (c ShootCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
@@ -42,16 +49,16 @@ func (c ShootCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
 	if err := ctx.ValidPhase(game.ActivePhase); err != nil {
 		return nil, err
 	}
-	if err := ctx.ValidSufficientAP(c.PlayerID, 1); err != nil {
+	if err := ctx.ValidSufficientAP(c.AttackerID, 1); err != nil {
 		return nil, err
 	}
-	if err := ctx.ValidTargetRange(c.PlayerID, c.TargetID); err != nil {
+	if err := ctx.ValidTargetRange(c.AttackerID, c.TargetID); err != nil {
 		return nil, err
 	}
 
-	shootEvent := event.ShootEvent{
-		PlayerID: c.PlayerID,
-		TargetID: c.TargetID,
+	shootEvent := &event.ShootEvent{
+		AttackerID: c.AttackerID,
+		TargetID:   c.TargetID,
 	}
 	events = append(events, shootEvent)
 

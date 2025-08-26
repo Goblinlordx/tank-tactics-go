@@ -1,7 +1,6 @@
 package command
 
 import (
-	"encoding/json"
 	"fmt"
 	"math/rand/v2"
 
@@ -10,32 +9,45 @@ import (
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game/event"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type InitializeCommand struct {
-	Players     []string          `json:"players"`
-	BoardHeight int               `json:"boardHeight"`
-	BoardWidth  int               `json:"boardWidth"`
-	Config      config.GameConfig `json:"config"`
+	Players     []string
+	BoardHeight int
+	BoardWidth  int
+	Config      config.GameConfig
+}
+
+func (c *InitializeCommand) FromProto(m proto.Message) {
+	protoCommand := m.(*pb.InitializeGameCommand)
+	c.Players = protoCommand.Players
+	c.BoardHeight = int(protoCommand.BoardHeight)
+	c.BoardWidth = int(protoCommand.BoardWidth)
+	c.Config.FromProto(protoCommand.Config)
+}
+
+func (c InitializeCommand) ToProto() proto.Message {
+	return &pb.InitializeGameCommand{
+		Players:     c.Players,
+		BoardHeight: int32(c.BoardHeight),
+		BoardWidth:  int32(c.BoardWidth),
+		Config:      c.Config.ToProto().(*pb.GameConfig),
+	}
+}
+
+func (c InitializeCommand) ProtoMessage() proto.Message {
+	return &pb.InitializeGameCommand{}
 }
 
 func (c InitializeCommand) Name() string {
 	return "InitializeCommand"
 }
 
-func (c InitializeCommand) Serialize() (json.RawMessage, error) {
-	return json.Marshal(c)
-}
-
-func (c InitializeCommand) Deserialize(data json.RawMessage) (registry.NamedSerializableCommand, error) {
-	var command InitializeCommand
-	err := json.Unmarshal(data, &command)
-	return command, err
-}
-
 func (c InitializeCommand) Register(r *registry.Registry) {
-	r.Command.Register(c)
-	r.Add(event.InitializeEvent{})
+	r.Command.Register(&c)
+	r.Add(&event.InitializeEvent{})
 }
 
 func (c InitializeCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
@@ -76,7 +88,7 @@ func (c InitializeCommand) Handle(ctx game.GameContext) ([]game.Event, error) {
 		return nil, fmt.Errorf("board is too small for %d players", len(c.Players))
 	}
 
-	return []game.Event{event.InitializeEvent{
+	return []game.Event{&event.InitializeEvent{
 		Players:     players,
 		BoardHeight: c.BoardHeight,
 		BoardWidth:  c.BoardWidth,

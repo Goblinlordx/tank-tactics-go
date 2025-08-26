@@ -1,11 +1,13 @@
 package event
 
 import (
-	"encoding/json"
+	"fmt"
 
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/common"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/engine/registry"
 	"github.com/gemini-cli/tank-tactics-go/pkg/domain/game"
+	pb "github.com/gemini-cli/tank-tactics-go/proto"
+	"google.golang.org/protobuf/proto"
 )
 
 type MoveEvent struct {
@@ -13,24 +15,36 @@ type MoveEvent struct {
 	Position common.Coordinate `json:"position"`
 }
 
-// Deserialize implements game.Event.
-func (e MoveEvent) Deserialize(data json.RawMessage) (game.Event, error) {
-	var event MoveEvent
-	err := json.Unmarshal(data, &event)
-	return event, err
+func (e *MoveEvent) FromProto(m proto.Message) {
+	protoEvent := m.(*pb.MoveEvent)
+	e.PlayerID = protoEvent.PlayerId
+	e.Position = common.Coordinate{
+		X: int(protoEvent.X),
+		Y: int(protoEvent.Y),
+	}
 }
 
-// Name implements game.Event.
-func (e MoveEvent) Name() string {
+func (e MoveEvent) ToProto() proto.Message {
+	return &pb.MoveEvent{
+		PlayerId: e.PlayerID,
+		X:        int32(e.Position.X),
+		Y:        int32(e.Position.Y),
+	}
+}
+
+func (e MoveEvent) ProtoMessage() proto.Message {
+	return &pb.MoveEvent{}
+}
+
+func (e *MoveEvent) Name() string {
 	return "MoveEvent"
 }
 
-// Serialize implements game.Event.
-func (e MoveEvent) Serialize() (json.RawMessage, error) {
-	return json.Marshal(e)
+func (e *MoveEvent) String() string {
+	return fmt.Sprintf("MoveEvent: PlayerID=%s, Position=%v", e.PlayerID, e.Position)
 }
 
-func (e MoveEvent) Register(r *registry.Registry) {
+func (e *MoveEvent) Register(r *registry.Registry) {
 	r.Event.Register(e)
 }
 
